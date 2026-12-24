@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Maquette, sujet en trois mots</title>
+<meta name="claude:search" content="Maquette à variantes : des planches qui dessinent chacune un écran, suivies de choix à cocher avec une recommandation et des remarques ; un bouton copie les choix.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- GABARIT DE MAQUETTE (CLAUDE-BASE.md § Maquettes). Copier dans design/maquettes/<date>-<sujet>.html, puis :
+     1. une <section class="planche"> par écran ou décision : titre, une ou deux phrases, l'écran dessiné en HTML/SVG dans
+        .cadre (taille réelle, il défile seul en largeur), une variante dessinée si elle ne se devine pas, puis ses choix ;
+     2. par <fieldset> : la recommandation cochée (`checked`), marquée .reco, avec sa .raison ; `data-obligatoire` et
+        aucune case cochée quand il n'y a pas de recommandation à donner ;
+     3. des id uniques sur chaque input et textarea ; `value` = le texte complet de l'option (c'est lui qui est copié) ;
+     4. les couleurs et le dessin de l'application dans le second bloc <style>, jamais dans le premier.
+     Publier comme page HTML simple (pas le type Design), l'ouvrir, puis attendre le texte collé. Retirer ce commentaire. -->
+<style>
+:root { color-scheme: light; --fond: #f3f5f8; --surface: #fff; --texte: #1c2530; --doux: #5a6675; --trait: #d5dbe3; --accent: #1a66c2; --reco: #17794a; --revers: #93400d; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: dark; --fond: #14181d; --surface: #1d232a; --texte: #e6ebf1; --doux: #9aa6b4; --trait: #343d48; --accent: #6aaaf0; --reco: #5fc592; --revers: #f0a876; } }
+:root[data-theme="dark"] { color-scheme: dark; --fond: #14181d; --surface: #1d232a; --texte: #e6ebf1; --doux: #9aa6b4; --trait: #343d48; --accent: #6aaaf0; --reco: #5fc592; --revers: #f0a876; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fond); color: var(--texte); font: 15px/1.5 "Segoe UI", system-ui, sans-serif; padding: 28px 16px 130px; }
+.page { max-width: 1140px; margin: 0 auto; display: flex; flex-direction: column; gap: 40px; }
+h1 { font-size: 26px; font-weight: 600; margin: 0; text-wrap: balance; }
+h2 { font-size: 19px; font-weight: 600; margin: 0; }
+.intro { color: var(--doux); max-width: 70ch; margin: 6px 0 0; }
+.planche { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.planche > p { margin: 0; color: var(--doux); max-width: 74ch; }
+.planche > .legende { font-weight: 600; font-size: 13px; }
+.cadre { overflow-x: auto; border: 1px solid var(--trait); border-radius: 6px; background: #fff; }
+.choix { background: var(--surface); border: 1px solid var(--trait); border-radius: 6px; padding: 14px 16px; display: flex; flex-direction: column; gap: 16px; }
+.choix fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.choix legend { font-weight: 600; padding: 0; margin-bottom: 4px; }
+.choix fieldset label { display: flex; gap: 9px; align-items: baseline; cursor: pointer; padding: 3px 0; }
+.choix input[type=radio] { accent-color: var(--accent); flex: none; }
+.reco { color: var(--reco); font-size: 12px; font-weight: 600; }
+.raison { color: var(--doux); font-size: 13px; }
+.revers { color: var(--revers); font-size: 13px; }
+.remarque { display: block; font-size: 14px; }
+.choix textarea { display: block; width: 100%; min-height: 54px; margin-top: 4px; font: inherit; font-size: 16px; color: var(--texte); background: var(--fond); border: 1px solid var(--trait); border-radius: 4px; padding: 8px; resize: vertical; }
+.choix #sortie { font: 13px/1.5 Consolas, monospace; min-height: 170px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.barre-copie { position: fixed; inset: auto 0 0; background: var(--surface); border-top: 1px solid var(--trait); padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); display: flex; gap: 12px; align-items: center; justify-content: center; flex-wrap: wrap; z-index: 5; }
+.barre-copie button { font: inherit; font-weight: 600; color: #fff; background: #1a66c2; border: 0; border-radius: 4px; min-height: 44px; padding: 9px 20px; cursor: pointer; }
+.barre-copie span { color: var(--doux); }
+</style>
+<style>
+/* L'application maquettée : ses propres couleurs, fixes quel que soit le thème de la page. */
+.app { min-width: 1060px; height: 420px; display: grid; place-items: center; background: #fff; color: #20272f; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>Maquette, sujet</h1>
+    <p class="intro">Ce que montrent les planches, en deux phrases. Chaque planche porte sa recommandation, déjà cochée, avec sa raison. Change ce qui ne te convient pas, ajoute tes remarques, puis colle dans la conversation le texte donné par « Copier mes choix ».</p>
+  </header>
+
+  <section class="planche">
+    <h2>1. Nom de l'écran</h2>
+    <p>Ce que l'écran montre et ce qui change par rapport à aujourd'hui.</p>
+    <div class="cadre"><div class="app">L'écran dessiné ici</div></div>
+    <div class="choix">
+      <fieldset><legend>La question à trancher</legend>
+        <label><input type="radio" name="q1a" id="q1aA" value="A. Première option" checked><span>A. Première option <span class="reco">recommandé</span> <span class="raison">— pourquoi.</span> <span class="revers">Revers : ce que ça coûte.</span></span></label>
+        <label><input type="radio" name="q1a" id="q1aB" value="B. Seconde option"><span>B. Seconde option <span class="revers">Revers : ce que ça coûte.</span></span></label>
+      </fieldset>
+      <label class="remarque" for="r1">Remarques sur cette planche<textarea id="r1"></textarea></label>
+    </div>
+  </section>
+
+  <section class="planche">
+    <h2>Remarques générales</h2>
+    <div class="choix">
+      <label class="remarque" for="rG">Un écran qui manque, quelque chose à changer partout<textarea id="rG"></textarea></label>
+      <label class="remarque" for="sortie">Texte de tes choix (rempli par le bouton, à copier à la main si la copie est refusée)<textarea id="sortie" readonly></textarea></label>
+    </div>
+  </section>
+</div>
+
+<div class="barre-copie"><button type="button" id="copier">Copier mes choix</button><span id="retour" role="status">Colle ensuite le texte dans la conversation.</span></div>
+
+<script>
+(function () {
+  var $ = function (i) { return document.getElementById(i); }, retour = $('retour');
+  function texte() {
+    var lignes = [document.querySelector('h1').textContent.trim() + ' : mes choix'];
+    document.querySelectorAll('.planche').forEach(function (p) {
+      var titre = p.querySelector('h2').textContent.trim();
+      p.querySelectorAll('fieldset').forEach(function (f) {
+        var r = f.querySelector('input:checked');
+        var ecart = r && !r.defaultChecked && !f.hasAttribute('data-obligatoire');
+        lignes.push('- ' + titre + ' · ' + f.querySelector('legend').textContent.trim() + ' : ' + (r ? r.value : 'PAS ENCORE CHOISI') + (ecart ? ' (différent de la recommandation)' : ''));
+      });
+      p.querySelectorAll('textarea:not([readonly])').forEach(function (t) { if (t.value.trim()) lignes.push('- ' + titre + ' · Remarques : ' + t.value.trim()); });
+    });
+    return lignes.join('\n');
+  }
+  $('copier').addEventListener('click', function () {
+    var manque = Array.prototype.find.call(document.querySelectorAll('fieldset'), function (f) { return !f.querySelector('input:checked'); });
+    if (manque) { manque.scrollIntoView({ block: 'center' }); manque.querySelector('input').focus(); retour.textContent = 'Il manque une réponse : ' + manque.querySelector('legend').textContent.trim(); return; }
+    var s = $('sortie'); s.value = texte();
+    function repli() { s.focus(); s.select(); s.scrollIntoView({ block: 'center' }); retour.textContent = 'Copie refusée : le texte est sélectionné, copie-le avec Ctrl+C.'; }
+    try { navigator.clipboard.writeText(s.value).then(function () { retour.textContent = 'Copié. Colle le texte dans la conversation.'; }, repli); } catch (e) { repli(); }
+  });
+  // Une nouvelle version de la page la recharge : les réponses déjà données sont remises.
+  var champs = function () { return Array.prototype.slice.call(document.querySelectorAll('input[type=radio], textarea:not([readonly])')); };
+  var hot = window.claude && window.claude.hot;
+  if (hot && hot.snapshot) hot.snapshot(function () { var e = {}; champs().forEach(function (c) { e[c.id] = c.type === 'radio' ? c.checked : c.value; }); return e; });
+  function remettre(e) { champs().forEach(function (c) { if (!e || !(c.id in e)) return; if (c.type === 'radio') { if (e[c.id]) c.checked = true; } else c.value = e[c.id]; }); }
+  if (hot && hot.ready) hot.ready(remettre); else remettre(hot && hot.data);
+})();
+</script>
+</body>
+</html>
